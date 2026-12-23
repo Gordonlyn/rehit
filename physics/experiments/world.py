@@ -10,11 +10,11 @@ RHO = float(air_density(25, 0))
 ALL = ("spin", "aero", "wind", "air", "pixel", "calib", "x0")
 
 
-def sample(n, seed, spin=None, speed_mult=1.0, wind=None, heavy=False, elev_sd=1.8):
+def sample(n, seed, spin=None, speed_mult=1.0, wind=None, heavy=False, elev_sd=1.8, z=(.95, .15)):
     g = np.random.default_rng(seed); exp = g.random(n) < .5
     sp = np.where(exp, g.normal(110.8, 13.2, n), g.normal(94.3, 10., n)).clip(65, 150)/3.6*speed_mult
     rpm = np.where(exp, g.normal(2130, 432, n), g.normal(1592, 374, n)).clip(200, 4000) if spin is None else g.normal(spin, 200, n)
-    p0 = np.stack([g.normal(-.3, .5, n), g.normal(-2.5, .8, n), g.normal(.95, .15, n).clip(.4, 1.6)], 1)
+    p0 = np.stack([g.normal(-.3, .5, n), g.normal(-2.5, .8, n), g.normal(*z, n).clip(.4, 2.)], 1)
     az = np.degrees(np.arctan2(g.normal(2.3, .8, n)-p0[:, 1], 20.5-p0[:, 0]))
     # 球员自己的瞄准：无风、平均球条件下打到 x≈20.5 m 的仰角，再加执行误差
     lo, hi = np.full(n, -5.), np.full(n, 30.)
