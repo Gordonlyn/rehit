@@ -76,7 +76,7 @@ def simulate(p0, v0, om, rho=1.20, cd=0.51, cd_spin=0.0, cl_scale=1.0, cl_off=0.
     R = ball.radius
     c = dict(R=R, k=full(rho)*np.pi*R*R/(2*ball.mass), cd=full(cd), cd_spin=full(cd_spin),
              cl_scale=full(cl_scale), cl_off=full(cl_off), shear=shear, has_cdspin=np.any(np.asarray(cd_spin) != 0),
-             wind=np.zeros((n, 3)) if wind is None else np.broadcast_to(np.asarray(wind, float), (n, 3)))
+             wind=np.zeros((n, 3)) if wind is None or callable(wind) else np.broadcast_to(np.asarray(wind, float), (n, 3)))
     land = np.full((n, 2), np.nan); tl = np.full(n, np.nan); vl = np.full(n, np.nan)
     nz = np.full(n, np.nan); ny = np.full(n, np.nan); tn = np.full(n, np.nan)
     decay = 1.0 if spin_tau is None else np.exp(-dt/2/spin_tau)
@@ -89,6 +89,7 @@ def simulate(p0, v0, om, rho=1.20, cd=0.51, cd_spin=0.0, cl_scale=1.0, cl_off=0.
         done = ~np.isnan(tl)
         if (n_frames and i >= need and done.all()) or (not frame_every and done.all()) or i == steps:
             break
+        if callable(wind): c["wind"] = wind(i)        # 阵风：wind(第几步) -> (n,3)
         a1 = _accel(p, v, om, c); om2 = om*decay
         v2 = v+dt/2*a1; a2 = _accel(p+dt/2*v, v2, om2, c)
         v3 = v+dt/2*a2; a3 = _accel(p+dt/2*v2, v3, om2, c)
