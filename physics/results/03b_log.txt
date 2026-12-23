@@ -1,0 +1,10 @@
+主设定 {'rmse': np.float64(1.508), 'med': np.float64(0.961), 'p90': np.float64(2.486), 'net_cm': np.float64(8.281), 'diff_CI': array([0., 0.])}
+击球点前后位置 {'rmse': np.float64(1.191), 'med': np.float64(0.743), 'p90': np.float64(1.946), 'net_cm': np.float64(6.197), 'diff_CI': array([-0.353, -0.283])}
+气动系数、侧旋、转速衰减 {'rmse': np.float64(1.288), 'med': np.float64(0.843), 'p90': np.float64(2.082), 'net_cm': np.float64(7.5), 'diff_CI': array([-0.25 , -0.188])}
+风 {'rmse': np.float64(1.291), 'med': np.float64(0.822), 'p90': np.float64(2.138), 'net_cm': np.float64(7.232), 'diff_CI': array([-0.249, -0.184])}
+像素误差 {'rmse': np.float64(1.386), 'med': np.float64(0.855), 'p90': np.float64(2.272), 'net_cm': np.float64(9.706), 'diff_CI': array([-0.164, -0.078])}
+转速 {'rmse': np.float64(1.466), 'med': np.float64(0.93), 'p90': np.float64(2.383), 'net_cm': np.float64(8.279), 'diff_CI': array([-0.054, -0.03 ])}
+点角点误差 {'rmse': np.float64(1.503), 'med': np.float64(0.962), 'p90': np.float64(2.476), 'net_cm': np.float64(8.139), 'diff_CI': array([-0.011,  0.   ])}
+气温海拔 {'rmse': np.float64(1.514), 'med': np.float64(0.963), 'p90': np.float64(2.454), 'net_cm': np.float64(8.321), 'diff_CI': array([0.002, 0.009])}
+空气与旋转全部已知 {'rmse': np.float64(1.043), 'med': np.float64(0.713), 'p90': np.float64(1.698), 'net_cm': np.float64(6.676), 'diff_CI': array([-0.509, -0.422])}
+手机测量全部精确 {'rmse': np.float64(1.221), 'med': np.float64(0.74), 'p90': np.float64(1.985), 'net_cm': np.float64(9.084), 'diff_CI': array([-0.34 , -0.234])}
