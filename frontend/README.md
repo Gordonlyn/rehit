@@ -11,7 +11,7 @@
 
 ```
 pip install numpy
-python physics/export_web.py web/index.html
+python physics/export_web.py frontend/index.html
 ```
 
 实时计算由网页里的 JavaScript 完成。如果改的是公式本身，两边都要改；没改全时，公式卡片会提示与 Python 对不上。
