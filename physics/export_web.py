@@ -1,6 +1,6 @@
 """把 Python 里的常数、公式代码和核对答案写进网页。
 
-用法（在仓库根目录）：python physics/export_web.py web/index.html
+用法（在仓库根目录）：python physics/export_web.py frontend/index.html
 改了 rehit_physics 里的常数或公式后运行一次，再刷新网页。网页自己也会算一遍，并在卡片上显示与 Python 的差。
 注意：改了公式的写法（不只是常数），网页里的 JavaScript 也要跟着改，否则卡片会显示对不上。
 """
