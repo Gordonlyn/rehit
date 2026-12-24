@@ -52,7 +52,14 @@ ReHit 是一个网球训练工具。球员用手机在固定机位拍一组练�
 
 ## 运行方式
 
-开发中，运行步骤将在第一版原型完成后补充。
+**网页（v2.6）**：下载仓库，双击 [`web/index.html`](web/index.html)，需要联网。说明见 [web/README.md](web/README.md)。
+
+**物理模型**：
+
+```
+pip install numpy
+python physics/example.py
+```
 
 ## 路线图
 
