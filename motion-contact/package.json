@@ -1,0 +1,5 @@
+{
+  "name":"rehit-motion-contact","version":"0.1.0","private":true,
+  "scripts":{"build":"node build.cjs","test":"node test.cjs"},
+  "dependencies":{"three":"0.170.0","esbuild":"0.25.5"}
+}

@@ -1,0 +1,11 @@
+const fs=require('fs'),crypto=require('crypto'),esbuild=require('esbuild')
+const html=fs.readFileSync(process.argv[2]||'../frontend/index.html','utf8')
+const sha=crypto.createHash('sha1').update('blob '+Buffer.byteLength(html)+'\0').update(html).digest('hex')
+if(sha!=='80ecb22fd9042bbe0c4b9b9be390d0a40161e994')throw Error('Expected ReHit v2.6 frontend; check the upstream engine before changing the hash.')
+const {constants}=JSON.parse(html.split('id="py">')[1].split('</script>')[0])
+const core=html.split('<script type="module">')[1].split('\ntry{')[0].split('\n').slice(2).join('\n')
+const js='const PY='+JSON.stringify({constants})+';\n'+core+'\n'+fs.readFileSync('model.js','utf8')
+fs.writeFileSync('engine.local.cjs',js)
+const bundle=esbuild.buildSync({entryPoints:['app.js'],nodePaths:(process.env.NODE_PATH||'').split(':').filter(Boolean),bundle:true,minify:true,write:false,legalComments:'inline'}).outputFiles[0].text
+const license=fs.readFileSync(require.resolve('three').replace(/build\/three.cjs$/,'LICENSE'),'utf8')
+fs.writeFileSync('index.html',fs.readFileSync('template.html','utf8').replace('<!--APP-->',()=>'<script>'+bundle.replace(/<\/script/gi,'<\\/script')+'</script><!--'+license+'-->'))
