@@ -1,0 +1,74 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>ReHit · Motion Replay</title>
+<style>
+*{box-sizing:border-box}body{background:#091419;color:#edf8f7;max-width:1040px;margin:auto;padding:4vw 3vw;font:15px system-ui}header,nav{display:flex;flex-wrap:wrap;align-items:center;gap:12px}strong{color:#d2fa78;font:italic 900 26px Arial}header span{margin-left:auto}p,small{color:#abc3c7;line-height:1.65}canvas{display:block;width:100%;border-radius:16px;margin:18px 0}button,label,select{color:inherit;font:inherit;background:#19363d;border:0;border-radius:30px;padding:10px 16px;cursor:pointer}button:hover,label:hover{background:#22515b}#play{background:#cff875;color:#142025}input{accent-color:#cff875;min-width:100px;flex:1}output{font-variant-numeric:tabular-nums}b{color:#66ebdc}i{color:#ffb276;font-style:normal}h2{margin-bottom:6px}footer{margin-top:26px;padding-top:18px;border-top:1px solid #25424c}
+</style>
+<header><strong>ReHit</strong> Motion Replay · v0.2 <span id="mode"></span></header>
+<canvas id="view" width="1000" height="530" aria-label="二维骨架与拍头回放"></canvas>
+<nav><button id="play">播放</button><button id="prev">−1 帧</button><button id="next">+1 帧</button><input type="range" id="seek" min="0" aria-label="帧号"><output id="stamp"></output><select id="rate" aria-label="播放速度"><option value=".25">0.25×</option><option selected value=".5">0.5×</option><option value="1">1×</option></select></nav>
+<p><b>青色 · 可见关节</b>　<i>橙色 · 拍头参考</i>　黄绿色 · 球候选　＋ · 自动拍头候选</p>
+<nav><button id="jump">候选触球帧</button><button id="demo">合成示例</button><label>打开本机 JSON<input type="file" id="file" accept=".json" hidden></label></nav>
+<p id="note" role="status"></p>
+<footer><small>二维投影 · 无三维深度或速度估计。球拍从手腕连至参考拍头，仅用于检查时序。缺失点不补绘。文件只在本页内存读取，关闭页面即清除。运动数据仍可能识别个人，请勿分享导入文件或私人回放。</small></footer>
+<script>
+'use strict'
+const get=id=>document.getElementById(id),ctx=get('view').getContext('2d')
+const edges=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[24,26],[25,27],[26,28],[27,31],[28,32]]
+function demo(){
+ const frames=Array.from({length:91},(_,i)=>{
+ const t=(i-40)/60,f=Math.tanh(t*6),a=f*1.3,el=[80+32*Math.cos(a),-76-38*Math.sin(a)]
+ const hand=[el[0]+58*Math.cos(a),el[1]-58*Math.sin(a)]
+ const head=[hand[0]+102*Math.cos(a),hand[1]-102*Math.sin(a)]
+ return {ms:Math.round(i*1000/60),joints:{11:[-30,-115],12:[37,-120],13:[-51,-68],15:[-10,-51],14:el,16:hand,23:[-26,0],24:[22,0],25:[-51,67],26:[54,62],27:[-87,126],28:[42,128],31:[-54,127],32:[76,130]},head,ball:[272+Math.abs(t)*210,-76-100*t+70*t*t]}
+ })
+ return {frames,contact_candidate_frame:40}
+}
+let data,idx=0,time=0,playing=false,last=0,project
+function pause(){playing=false;get('play').textContent='播放'}
+function load(d,synthetic=false){
+ const ok=p=>Array.isArray(p)&&p.length>=2&&p.slice(0,2).every(n=>Number.isFinite(n)&&Math.abs(n)<1e6)
+ const pts=[]
+ if(!Array.isArray(d.frames)||!d.frames.length||d.frames.length>30000)throw Error()
+ d.frames.forEach((r,i)=>{
+ if(!Number.isFinite(r.ms)||r.ms<0||(i&&r.ms<=d.frames[i-1].ms)||!r.joints)throw Error()
+ for(const p of [...Object.values(r.joints),r.head,r.auto_head,r.ball])if(p!=null){if(!ok(p))throw Error();pts.push(p)}
+ })
+ if(!pts.length)throw Error()
+ const range=j=>pts.reduce(([l,h],p)=>[Math.min(l,p[j]),Math.max(h,p[j])],[Infinity,-Infinity])
+ const [l,h]=range(0),[u,v]=range(1),s=Math.min(840/Math.max(1,h-l),415/Math.max(1,v-u))
+ project=p=>[500+(p[0]-(h+l)/2)*s,268+(p[1]-(v+u)/2)*s]
+ data=d;pause();get('seek').max=d.frames.length-1
+ get('mode').textContent=synthetic?'合成示例 · 非实测':'本机动作 · 仅限私人复核'
+ get('jump').disabled=!Number.isInteger(d.contact_candidate_frame)||!d.frames[d.contact_candidate_frame]
+ get('note').textContent=synthetic?'程序生成的二维动作。可拖动时间轴，检查球与拍头接近的位置。':'拍头参考可能来自人工标注或插值。候选触球时刻未经实测验证。'
+ go(0)
+}
+function go(i){
+ idx=Math.min(data.frames.length-1,Math.max(0,i));const r=data.frames[idx];time=r.ms
+ get('seek').value=idx;get('stamp').textContent='#'+idx+' · '+(r.ms/1000).toFixed(3)+' s'
+ ctx.fillStyle='#102830';ctx.fillRect(0,0,1000,530)
+ function line(p,q,color,width){if(!p||!q)return;ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(...q);ctx.stroke()}
+ for(let i=0;i<1000;i+=50)line([i,0],[i,530],'#19343c',1)
+ for(let i=0;i<530;i+=50)line([0,i],[1000,i],'#19343c',1)
+ const J=r.joints,pt=p=>p&&project(p)
+ ctx.lineCap='round'
+ for(const [a,b] of edges)line(pt(J[a]),pt(J[b]),'#53dece',7)
+ function dot(p,c,k){if(!p)return;ctx.fillStyle=c;ctx.beginPath();ctx.arc(...pt(p),k,0,7);ctx.fill()}
+ for(const a of new Set(edges.flat()))dot(J[a],'#e4fffa',5)
+ for(let n=Math.max(1,idx-10);n<=idx;n++)for(const key of ['head','ball'])line(pt(data.frames[n-1][key]),pt(data.frames[n][key]),key==='ball'?'#8cab48':'#b37c54',3)
+ if(r.head){line(pt(J[16]),pt(r.head),'#ffb276',4);ctx.strokeStyle='#ffb276';ctx.beginPath();ctx.arc(...pt(r.head),24,0,7);ctx.stroke()}
+ if(r.auto_head){const [x,y]=pt(r.auto_head);line([x-9,y],[x+9,y],'white',2);line([x,y-9],[x,y+9],'white',2)}
+ dot(r.ball,'#d5ff52',9)
+ ctx.font='bold 18px system-ui';ctx.fillStyle='#d5ff75';ctx.fillText(idx===data.contact_candidate_frame?'候选触球帧':'FRAME  '+idx,24,36)
+}
+get('play').onclick=()=>{if(playing)return pause();if(idx===data.frames.length-1)go(0);last=performance.now();playing=true;get('play').textContent='暂停'}
+function tick(now){if(playing){const target=time+(now-last)*+get('rate').value;last=now;let i=idx;while(data.frames[i+1]?.ms<=target)i++;if(i!==idx)go(i);time=target;if(i===data.frames.length-1)pause()}requestAnimationFrame(tick)}
+get('seek').oninput=e=>{pause();go(+e.target.value)}
+get('prev').onclick=()=>{pause();go(idx-1)}
+get('next').onclick=()=>{pause();go(idx+1)}
+get('jump').onclick=()=>{pause();go(data.contact_candidate_frame)}
+get('demo').onclick=()=>load(demo(),true)
+get('file').onchange=async e=>{try{const f=e.target.files[0];if(!f||f.size>15000000)throw Error();load(JSON.parse(await f.text()))}catch{get('note').textContent='无法读取。请使用包含逐帧 ms 和 joints 的 ReHit JSON（不超过 15 MB）。'}finally{e.target.value=''}}
+load(demo(),true);requestAnimationFrame(tick)
+</script></html>
