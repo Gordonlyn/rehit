@@ -62,11 +62,14 @@ function sample(t,state){
  theta+=(1.22-theta)*release;phi+=(.88-phi)*release
  const q=new T.Quaternion().setFromEuler(new T.Euler(-phi,theta,tilt,'YXZ'))
  const axis=V(0,-1,0).applyQuaternion(q)
+ const elbow=hinge(R,wrist,V(-.4,-.65,-1),.325)
+ const armWeight=.78*(e(-1.2,-.88)-e(.12,.34))*ease(.01,.16,Math.abs(t))
+ require('./arm.cjs').applyArm(state.arm,t,shoulderAngle,R,elbow,wrist,armWeight)
  const centre=wrist.clone().addScaledVector(axis,.40)
  const off=wrist.clone().addScaledVector(axis,.11)
  off.lerp(L.clone().add(V(.48,-.12,-.15)),e(-1.14,-.71)).lerp(L.clone().add(V(.23,.12,-.36)),e(-.32,.17)).lerp(wrist.clone().addScaledVector(axis,.11),e(.8,1.32))
  const knee=V(1,0,0)
- const points=[hip,lh,rh,hinge(lh,left,knee,.455),hinge(rh,right,knee,.455),left,right,chest,L,R,hinge(L,off,V(-.2,.6,-1),.325),off,hinge(R,wrist,V(-.4,-.65,-1),.325),wrist,chest.clone().add(V(.06,0,.245)),left.clone().add(V(.18,.05,-.015)),right.clone().add(V(.15,-.10,-.015))]
+ const points=[hip,lh,rh,hinge(lh,left,knee,.455),hinge(rh,right,knee,.455),left,right,chest,L,R,hinge(L,off,V(-.2,.6,-1),.325),off,elbow,wrist,chest.clone().add(V(.06,0,.245)),left.clone().add(V(.18,.05,-.015)),right.clone().add(V(.15,-.10,-.015))]
  return {points,centre,q}
 }
 module.exports={sample,phases}

@@ -23,7 +23,8 @@ console.log('369 grid cases OK')
 const {sample}=require('./swing.cjs')
 const T=require('three')
 const grip=new T.Vector3(0,0,-.4)
-for(const state of [defaults,{forward:6,up:0,tilt:-6},{forward:18,up:10,tilt:14}]){
+for(const curve of [undefined,require("./arm.cjs").synthetic()]) for(const params of [defaults,{forward:6,up:0,tilt:-6},{forward:18,up:10,tilt:14}]){
+ const state={...params,arm:curve}
  const start=sample(-2.4,state),end=sample(2.12,state)
  start.points.forEach((p,i)=>a.ok(p.distanceTo(end.points[i])<1e-8))
  let prev=start
@@ -42,4 +43,14 @@ for(const state of [defaults,{forward:6,up:0,tilt:-6},{forward:18,up:10,tilt:14}
  const velocity=sample(1e-6,state).centre.sub(sample(-1e-6,state).centre).multiplyScalar(5e5)
  a.ok(velocity.distanceTo(new T.Vector3(state.forward,state.up,0))<1e-4)
 }
-console.log('2715 poses, grip, limb lengths, loop and impact checks OK')
+console.log('5430 poses, grip, limb lengths, loop and impact checks OK')
+const {validate,synthetic}=require('./arm.cjs')
+const arm=validate(synthetic())
+a.throws(()=>validate(arm.slice(1)))
+for(const bad of [NaN,'1',Infinity,2,null]){
+ const rows=synthetic();rows[5][0]=bad
+ a.throws(()=>validate(rows))
+}
+a.ok(sample(-.45,{...defaults,arm}).points[12].distanceTo(sample(-.45,defaults).points[12])>.01)
+a.deepEqual(sample(0,{...defaults,arm}),sample(0,defaults))
+console.log('Arm input and contact invariants OK')

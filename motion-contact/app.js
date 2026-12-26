@@ -178,3 +178,24 @@ renderer.setAnimationLoop(now=>{
  $('time').value=t;$('clock').textContent=t.toFixed(3)+' s'
  controls.update();renderer.render(scene,camera)
 })
+
+const armTools=require('./arm.cjs'), example=armTools.synthetic()
+let localArm
+$('arm').onchange=()=>{
+  state.arm={demo:example,local:localArm}[$('arm').value]
+  $('armInfo').textContent='模拟击球'
+}
+$('loadArm').onclick=()=>$('armFile').click()
+$('armFile').onchange=async()=>{
+  const file=$('armFile').files[0]
+  if(!file)return
+  try {
+    if(file.size>100000)throw Error()
+    localArm=armTools.validate(JSON.parse(await file.text()))
+    $('arm').options[2].disabled=false
+    $('arm').value='local'
+    $('arm').onchange()
+  } catch {
+    $('armInfo').textContent='导入失败，保持原动作'
+  } finally { $('armFile').value='' }
+}
