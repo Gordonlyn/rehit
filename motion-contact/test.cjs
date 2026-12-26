@@ -20,3 +20,26 @@ for(const forward of [6,12,18])for(const up of [0,5,10])for(let tilt=-6;tilt<=14
  a.ok(r.end>0)
 }
 console.log('369 grid cases OK')
+const {sample}=require('./swing.cjs')
+const T=require('three')
+const grip=new T.Vector3(0,0,-.4)
+for(const state of [defaults,{forward:6,up:0,tilt:-6},{forward:18,up:10,tilt:14}]){
+ const start=sample(-2.4,state),end=sample(2.12,state)
+ start.points.forEach((p,i)=>a.ok(p.distanceTo(end.points[i])<1e-8))
+ let prev=start
+ for(let i=-480;i<=424;i++){
+  const r=sample(i/200,state),p=r.points
+  a.ok(grip.clone().applyQuaternion(r.q).add(r.centre).distanceTo(p[13])<1e-8)
+  a.ok(Math.min(p[5].y,p[6].y)>=.065)
+  for(const [i,j,len] of [[1,3,.455],[3,5,.455],[2,4,.455],[4,6,.455],[8,10,.325],[10,11,.325],[9,12,.325],[12,13,.325]]){
+    a.ok(Math.abs(p[i].distanceTo(p[j])-len)<.0001)
+  }
+  a.ok(r.centre.distanceTo(prev.centre)<.13)
+  prev=r
+ }
+ const normal=new T.Vector3(1,0,0).applyQuaternion(sample(0,state).q)
+ a.ok(normal.multiplyScalar(.033).add(sample(0,state).centre).distanceTo(new T.Vector3(0,1,0))<1e-7)
+ const velocity=sample(1e-6,state).centre.sub(sample(-1e-6,state).centre).multiplyScalar(5e5)
+ a.ok(velocity.distanceTo(new T.Vector3(state.forward,state.up,0))<1e-4)
+}
+console.log('2715 poses, grip, limb lengths, loop and impact checks OK')
