@@ -61,6 +61,12 @@ pip install numpy
 python physics/example.py
 ```
 
+**打球前校准反弹**：在球场上让球从 1.5 米左右自由落下弹几次，用手机录下来，程序听声音算出这颗球在这块场地的恢复系数。录法和准确度见 [拍球校准](physics/05_拍球校准.md)。
+
+```
+python physics/drop_test.py 录像1.mp4 录像2.mp4 录像3.mp4
+```
+
 ## 路线图
 
 - [x] 组队、确定选题

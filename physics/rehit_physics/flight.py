@@ -77,7 +77,7 @@ def simulate(p0, v0, om, rho=1.20, cd=0.51, cd_spin=0.0, cl_scale=1.0, cl_off=0.
     c = dict(R=R, k=full(rho)*np.pi*R*R/(2*ball.mass), cd=full(cd), cd_spin=full(cd_spin),
              cl_scale=full(cl_scale), cl_off=full(cl_off), shear=shear, has_cdspin=np.any(np.asarray(cd_spin) != 0),
              wind=np.zeros((n, 3)) if wind is None or callable(wind) else np.broadcast_to(np.asarray(wind, float), (n, 3)))
-    land = np.full((n, 2), np.nan); tl = np.full(n, np.nan); vl = np.full(n, np.nan)
+    land = np.full((n, 2), np.nan); tl = np.full(n, np.nan); vl = np.full(n, np.nan); vv = np.full((n, 3), np.nan)
     nz = np.full(n, np.nan); ny = np.full(n, np.nan); tn = np.full(n, np.nan)
     decay = 1.0 if spin_tau is None else np.exp(-dt/2/spin_tau)
     frames = [] if frame_every else None
@@ -99,13 +99,13 @@ def simulate(p0, v0, om, rho=1.20, cd=0.51, cd_spin=0.0, cl_scale=1.0, cl_off=0.
         if hit.any():
             s = _root(p[hit, 2]-R, v[hit, 2], q[hit, 2]-R, w[hit, 2], dt)
             land[hit] = _herm(p[hit, :2], v[hit, :2], q[hit, :2], w[hit, :2], s, dt); tl[hit] = i*dt+s*dt
-            vl[hit] = np.linalg.norm(v[hit]+(w[hit]-v[hit])*s[:, None], axis=1)
+            vv[hit] = v[hit]+(w[hit]-v[hit])*s[:, None]; vl[hit] = np.linalg.norm(vv[hit], axis=1)
         x = np.isnan(tn) & (q[:, 0] >= NET_X) & (p[:, 0] < NET_X)
         if x.any():
             s = _root(p[x, 0]-NET_X, v[x, 0], q[x, 0]-NET_X, w[x, 0], dt)
             h = _herm(p[x, 1:], v[x, 1:], q[x, 1:], w[x, 1:], s, dt); ny[x] = h[:, 0]; nz[x] = h[:, 1]; tn[x] = i*dt+s*dt
         p, v = q, w
-    out = dict(land=land, t_land=tl, v_land=vl, net_z=nz, net_y=ny, t_net=tn)
+    out = dict(land=land, t_land=tl, v_land=vl, vel_land=vv, net_z=nz, net_y=ny, t_net=tn)
     out["clear"] = nz - R - net_height(ny)           # 球底到网带的距离；< 0 即下网
     # 还没到网就落地的球按下网处理
     out["clear"] = np.where(np.isnan(nz) | (tn > tl), -1.0, out["clear"])

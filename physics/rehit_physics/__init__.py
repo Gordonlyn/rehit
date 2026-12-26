@@ -2,3 +2,4 @@
 from .flight import Ball, air_density, launch_to_vectors, simulate, outcome, net_height
 from .camera import Camera, calibrate
 from .fit import fit_shot, predict, counterfactual, PRIOR
+from .bounce import bounce, second_bounce, restitution_from_times
