@@ -109,7 +109,7 @@ for(const [id,label,min,max,unit] of [['forward','向前挥速',6,18,' m/s'],['u
 function pause(){playing=false;$('play').textContent='播放'}
 function refresh(){
  pause();t=begin;current=shot(state)
- for(const id in state){$(id).value=state[id];$(id+'O').value=state[id]+$(id).dataset.unit}
+ for(const id of Object.keys(defaults)){$(id).value=state[id];$(id+'O').value=state[id]+$(id).dataset.unit}
  for(const ob of [...paths.children]){paths.remove(ob);ob.geometry.dispose();ob.material.dispose()}
  trace(ref,true);trace(current,false)
  for(const [id,r] of [['refMark',ref],['nowMark',current]]){

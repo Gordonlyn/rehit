@@ -13,6 +13,15 @@ await p.waitForFunction(()=>document.querySelector('#arm').value==='local')
 await upload('[]')
 await p.waitForFunction(()=>document.querySelector('#armInfo').textContent.includes('失败'))
 assert.equal(await p.inputValue('#arm'),'local')
+// Changing shot controls must keep the selected curve and update the result.
+for(const result of [/22\.68/,/出界/]){
+ await p.click('#preset')
+ assert.match(await p.textContent('#result'),result)
+ assert.equal(await p.inputValue('#arm'),'local')
+}
+await p.click('#reset')
+assert.match(await p.textContent('#result'),/18\.37/)
+assert.equal(await p.inputValue('#arm'),'local')
 for(const [width,height] of [[1360,820],[1024,720],[390,844]]){
  await p.setViewportSize({width,height});await p.click('#start');await p.click('#play')
  await p.waitForFunction(()=>Number(document.querySelector('#time').value)>-2.35)
