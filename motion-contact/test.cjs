@@ -54,3 +54,10 @@ for(const bad of [NaN,'1',Infinity,2,null]){
 a.ok(sample(-.45,{...defaults,arm}).points[12].distanceTo(sample(-.45,defaults).points[12])>.01)
 a.deepEqual(sample(0,{...defaults,arm}),sample(0,defaults))
 console.log('Arm input and contact invariants OK')
+a.throws(()=>validate(synthetic().slice(1)), /176/)
+for (const invalid of [[0,0,0,1,1,0,0],[1,0,0,1,0,0,0],[1,0,0,-.01,1,0,0],[1,0,0,1,1,0]]) {
+ const rows=synthetic()
+ rows[rows.length-1]=invalid
+ a.throws(()=>validate(rows), /方向或伸展比例无效/)
+}
+console.log('Arm sample count and malformed final frame checks OK')
