@@ -1,0 +1,387 @@
+{
+ "rollout": {
+  "balls": 37,
+  "see": 0.2,
+  "table": [
+   {
+    "ahead": 0.05,
+    "balls": 37,
+    "px": {
+     "physics": 1.3576172882507638,
+     "gravity_only": 2.143187370882707,
+     "quadratic": 14.708709506947557,
+     "linear": 68.59555495969005
+    },
+    "cm": {
+     "physics": 1.3159167510147425,
+     "gravity_only": 2.1421845176332095,
+     "quadratic": 14.50717106253096,
+     "linear": 68.3701482012829
+    }
+   },
+   {
+    "ahead": 0.1,
+    "balls": 33,
+    "px": {
+     "physics": 2.2529216239355727,
+     "gravity_only": 3.8763275640211368,
+     "quadratic": 36.86786692095365,
+     "linear": 127.44195291498431
+    },
+    "cm": {
+     "physics": 2.2295690581047594,
+     "gravity_only": 4.102525541360752,
+     "quadratic": 38.11473606361172,
+     "linear": 127.61809661533322
+    }
+   },
+   {
+    "ahead": 0.15,
+    "balls": 30,
+    "px": {
+     "physics": 3.8010388613625565,
+     "gravity_only": 5.983678765464806,
+     "quadratic": 70.93877086596333,
+     "linear": 194.2750776904249
+    },
+    "cm": {
+     "physics": 4.029198803983249,
+     "gravity_only": 6.5892324751904,
+     "quadratic": 79.58958545700813,
+     "linear": 206.5935751410552
+    }
+   },
+   {
+    "ahead": 0.2,
+    "balls": 20,
+    "px": {
+     "physics": 5.533487931807292,
+     "gravity_only": 8.769528656119872,
+     "quadratic": 92.32941408974659,
+     "linear": 248.47938213228656
+    },
+    "cm": {
+     "physics": 5.931328199843899,
+     "gravity_only": 9.713556975696237,
+     "quadratic": 102.48789348598861,
+     "linear": 280.6936011913445
+    }
+   },
+   {
+    "ahead": 0.25,
+    "balls": 9,
+    "px": {
+     "physics": 8.150893096362209,
+     "gravity_only": 11.106506273450034,
+     "quadratic": 118.4217231147078,
+     "linear": 310.32261996088295
+    },
+    "cm": {
+     "physics": 9.190267810018495,
+     "gravity_only": 12.429783420114891,
+     "quadratic": 133.598664367691,
+     "linear": 349.91179648990106
+    }
+   }
+  ],
+  "paired": [
+   {
+    "ahead": 0.05,
+    "against": "gravity_only",
+    "diff_px": [
+     -0.7008395309667885,
+     -0.9746122815110329,
+     -0.04582109008423152
+    ],
+    "wins": 25,
+    "balls": 37
+   },
+   {
+    "ahead": 0.05,
+    "against": "quadratic",
+    "diff_px": [
+     -12.984801360376842,
+     -15.311930349785788,
+     -11.168194741694366
+    ],
+    "wins": 37,
+    "balls": 37
+   },
+   {
+    "ahead": 0.05,
+    "against": "linear",
+    "diff_px": [
+     -66.88786225923012,
+     -71.4835470477752,
+     -61.05241380200291
+    ],
+    "wins": 37,
+    "balls": 37
+   },
+   {
+    "ahead": 0.1,
+    "against": "gravity_only",
+    "diff_px": [
+     -1.3862963329771332,
+     -2.174537219892058,
+     -0.4480609618788003
+    ],
+    "wins": 23,
+    "balls": 33
+   },
+   {
+    "ahead": 0.1,
+    "against": "quadratic",
+    "diff_px": [
+     -33.89683440947847,
+     -38.229743090699856,
+     -28.342213846498975
+    ],
+    "wins": 33,
+    "balls": 33
+   },
+   {
+    "ahead": 0.1,
+    "against": "linear",
+    "diff_px": [
+     -124.93744887629894,
+     -128.00099538270615,
+     -113.07128108789085
+    ],
+    "wins": 33,
+    "balls": 33
+   },
+   {
+    "ahead": 0.15,
+    "against": "gravity_only",
+    "diff_px": [
+     -2.1580057089676603,
+     -3.530693300577709,
+     -0.9755071839032874
+    ],
+    "wins": 21,
+    "balls": 30
+   },
+   {
+    "ahead": 0.15,
+    "against": "quadratic",
+    "diff_px": [
+     -67.68969887395659,
+     -72.06050617174472,
+     -54.66837440974568
+    ],
+    "wins": 30,
+    "balls": 30
+   },
+   {
+    "ahead": 0.15,
+    "against": "linear",
+    "diff_px": [
+     -188.85794838473836,
+     -193.06976059021503,
+     -169.1243338034539
+    ],
+    "wins": 30,
+    "balls": 30
+   },
+   {
+    "ahead": 0.2,
+    "against": "gravity_only",
+    "diff_px": [
+     -2.94255591269512,
+     -5.2308899395157935,
+     1.7059845832913825
+    ],
+    "wins": 13,
+    "balls": 20
+   },
+   {
+    "ahead": 0.2,
+    "against": "quadratic",
+    "diff_px": [
+     -85.94258578400894,
+     -112.83583889144424,
+     -69.30369558939354
+    ],
+    "wins": 20,
+    "balls": 20
+   },
+   {
+    "ahead": 0.2,
+    "against": "linear",
+    "diff_px": [
+     -241.34565521510535,
+     -261.6038181787232,
+     -218.21860758926152
+    ],
+    "wins": 20,
+    "balls": 20
+   },
+   {
+    "ahead": 0.25,
+    "against": "gravity_only",
+    "diff_px": [
+     1.0616205216970904,
+     -7.398249932342675,
+     8.731124706863781
+    ],
+    "wins": 4,
+    "balls": 9
+   },
+   {
+    "ahead": 0.25,
+    "against": "quadratic",
+    "diff_px": [
+     -110.27083001834559,
+     -175.1993820573377,
+     -69.44027489149092
+    ],
+    "wins": 9,
+    "balls": 9
+   },
+   {
+    "ahead": 0.25,
+    "against": "linear",
+    "diff_px": [
+     -296.3840403780195,
+     -358.6748965756372,
+     -219.74211933640825
+    ],
+    "wins": 9,
+    "balls": 9
+   }
+  ],
+  "per_ball_020": {
+   "OCT01": {
+    "physics": 3.5,
+    "gravity_only": 8.23,
+    "quadratic": 101.77,
+    "linear": 256.98
+   },
+   "OCT02": {
+    "physics": 7.93,
+    "gravity_only": 10.99,
+    "quadratic": 122.94,
+    "linear": 287.86
+   },
+   "OCT04": {
+    "physics": 2.96,
+    "gravity_only": 5.79,
+    "quadratic": 72.96,
+    "linear": 219.73
+   },
+   "OCT06": {
+    "physics": 18.06,
+    "gravity_only": 12.77,
+    "quadratic": 129.67,
+    "linear": 257.77
+   },
+   "OCT07": {
+    "physics": 3.71,
+    "gravity_only": 9.2,
+    "quadratic": 78.08,
+    "linear": 246.69
+   },
+   "OCT08": {
+    "physics": 3.22,
+    "gravity_only": 8.63,
+    "quadratic": 98.07,
+    "linear": 272.95
+   },
+   "OCT09": {
+    "physics": 10.35,
+    "gravity_only": 7.36,
+    "quadratic": 86.59,
+    "linear": 223.32
+   },
+   "OCT10": {
+    "physics": 6.4,
+    "gravity_only": 9.85,
+    "quadratic": 53.86,
+    "linear": 201.76
+   },
+   "OCT13": {
+    "physics": 5.13,
+    "gravity_only": 13.5,
+    "quadratic": 155.98,
+    "linear": 324.23
+   },
+   "OCT16": {
+    "physics": 2.04,
+    "gravity_only": 12.79,
+    "quadratic": 133.8,
+    "linear": 250.27
+   },
+   "OST01": {
+    "physics": 14.91,
+    "gravity_only": 14.35,
+    "quadratic": 120.25,
+    "linear": 260.73
+   },
+   "OST02": {
+    "physics": 16.65,
+    "gravity_only": 11.11,
+    "quadratic": 74.85,
+    "linear": 180.78
+   },
+   "OST03": {
+    "physics": 2.0,
+    "gravity_only": 9.35,
+    "quadratic": 121.23,
+    "linear": 272.27
+   },
+   "OST04": {
+    "physics": 10.52,
+    "gravity_only": 3.25,
+    "quadratic": 56.75,
+    "linear": 197.05
+   },
+   "OST05": {
+    "physics": 2.54,
+    "gravity_only": 7.59,
+    "quadratic": 79.57,
+    "linear": 224.39
+   },
+   "OST06": {
+    "physics": 3.68,
+    "gravity_only": 5.74,
+    "quadratic": 117.75,
+    "linear": 277.62
+   },
+   "OST07": {
+    "physics": 11.56,
+    "gravity_only": 3.19,
+    "quadratic": 42.13,
+    "linear": 166.0
+   },
+   "OST08": {
+    "physics": 5.94,
+    "gravity_only": 8.74,
+    "quadratic": 74.54,
+    "linear": 232.39
+   },
+   "OST09": {
+    "physics": 6.42,
+    "gravity_only": 3.56,
+    "quadratic": 66.72,
+    "linear": 226.08
+   },
+   "OST16": {
+    "physics": 2.27,
+    "gravity_only": 8.8,
+    "quadratic": 199.56,
+    "linear": 313.51
+   }
+  }
+ },
+ "pairs": {
+  "margin": 1.0,
+  "pairs": 106,
+  "right_direction": 0.8773584905660378,
+  "ci": [
+   0.7333168316831683,
+   0.9902499999999986
+  ],
+  "median_abs_error_m": 0.891868547627892
+ }
+}
