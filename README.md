@@ -58,6 +58,8 @@ ReHit 是一个网球训练工具。球员用手机在固定机位拍一组练�
 
 **网页（v2.6）**：下载仓库，双击 [`frontend/index.html`](frontend/index.html)，需要联网。说明见 [frontend/README.md](frontend/README.md)。
 
+**一分钟演示**：[`docs/rehit_demo_1min.mp4`](docs/rehit_demo_1min.mp4)，用 `node docs/record_demo.mjs` 可以重录。
+
 **物理模型**：
 
 ```
@@ -76,9 +78,9 @@ python physics/drop_test.py 录像1.mp4 录像2.mp4 录像3.mp4
 - [x] 组队、确定选题
 - [ ] 采集第一批练习视频（约 30–50 拍）
 - [ ] 视频 → 追球 → 俯视轨迹
-- [ ] 物理推演模块 + 预测误差检验
+- [x] 物理推演模块 + 预测误差检验
 - [ ] 好球对照与训练提示
-- [ ] 网页 demo 与演示录屏
+- [x] 网页 demo 与演示录屏（第一版，见「运行方式」；接真实视频还没做）
 
 ## 团队
 
