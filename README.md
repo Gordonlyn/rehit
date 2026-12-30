@@ -56,7 +56,11 @@ ReHit 是一个网球训练工具。球员用手机在固定机位拍一组练�
 
 ## 运行方式
 
-**网页（v2.6）**：下载仓库，双击 [`frontend/index.html`](frontend/index.html)，需要联网。说明见 [frontend/README.md](frontend/README.md)。
+**ReHit v3.3 单文件演示**　下载 [frontend/app/index.html](frontend/app/index.html)，在桌面 Chrome 或 Edge 中打开。选 `Forehand → Racket → Interaction → Try Pure Aero 2026`，拖动拍面击球点，观察出球变化。页面已内嵌 1,393 款球拍数据。
+
+[球拍模型](equipment/racket/README.md) · [研究数据与来源](equipment/data/README.md) · [热力图原理与限制](docs/research/racket-impact.md)
+
+**兼容入口（v2.6）**：下载仓库，双击 [`frontend/index.html`](frontend/index.html)，需要联网。说明见 [frontend/README.md](frontend/README.md)。
 
 **一分钟演示**：[`docs/rehit_demo_1min.mp4`](docs/rehit_demo_1min.mp4)，用 `node docs/record_demo.mjs` 可以重录。
 

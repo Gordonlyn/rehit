@@ -1,0 +1,28 @@
+twu_id,brand,model,field,raw_value,note
+A125,Asics,Asics 125,A23_neg2,0.0,网站回弹值为 0，保留原值，质检列留空，未自行补值
+PC95,Babolat,Pure Control 95,A23_2,0.0,网站回弹值为 0，保留原值，质检列留空，未自行补值
+PS97S,Babolat,Pure Strike 97,id,Babolat Pure Strike 97 | Wilson Pro Staff 97S,编号重用，只收录网站实际返回的型号
+DS81,Dunlop,BioFibre S8.1 Lite,headsize,11,拍面面积异常，保留原值，请复核
+DB6HT,Dunlop,Biomimetic 600 Tour,A23_neg2,0.0,网站回弹值为 0，保留原值，质检列留空，未自行补值
+HGMG36,Head,Graphene 360+ Gravity MP,A21_3,0.0,网站回弹值为 0，保留原值，质检列留空，未自行补值
+HRSPB,Head,Graphene 360+ Speed Pro (Black),A19_0,0.0,网站回弹值为 0，保留原值，质检列留空，未自行补值
+HRSPB,Head,Graphene 360+ Speed Pro (Black),A19_2,0.0,网站回弹值为 0，保留原值，质检列留空，未自行补值
+HGTIS,Head,Graphene Touch Instinct S,A23_2,0.0,网站回弹值为 0，保留原值，质检列留空，未自行补值
+PLEG5,Prince,O3 Legacy 105 2024,A19_2,0.0,网站回弹值为 0，保留原值，质检列留空，未自行补值
+PTXPLB,Prince,Phantom 100G LB,A21_3,0.0,网站回弹值为 0，保留原值，质检列留空，未自行补值
+NXG,Prince,Tour NXG Graphite MP,A23_neg2,0.0,网站回弹值为 0，保留原值，质检列留空，未自行补值
+PKKI5,ProKennex,Ki 5 320,A19_2,0.0,网站回弹值为 0，保留原值，质检列留空，未自行补值
+PK15TP,ProKennex,Ki Q+ Tour (315) (2019),A23_2,0.0,网站回弹值为 0，保留原值，质检列留空，未自行补值
+TPS270,Tecnifibre,T-Flash PS 270,A23_2,0.0,网站回弹值为 0，保留原值，质检列留空，未自行补值
+TPS285,Tecnifibre,T-Flash PS 285,A21_3,0.0,网站回弹值为 0，保留原值，质检列留空，未自行补值
+TF305S,Tecnifibre,TFight 305S,A23_neg2,0.0,网站回弹值为 0，保留原值，质检列留空，未自行补值
+TF85C,Tecnifibre,TFlash 285 CES,A19_2,0.0,网站回弹值为 0，保留原值，质检列留空，未自行补值
+VF4,Volkl,V-Feel 4,A21_2,0.0,网站回弹值为 0，保留原值，质检列留空，未自行补值
+VSV1OS,Volkl,V-Sense V1 OS,A21_3,0.0,网站回弹值为 0，保留原值，质检列留空，未自行补值
+WB104,Wilson,Blade 104 V9,A21_3,0.0,网站回弹值为 0，保留原值，质检列留空，未自行补值
+EZ100P,Yonex,EZONE 100+,A21_2,0.0,网站回弹值为 0，保留原值，质检列留空，未自行补值
+YE108R,Yonex,EZONE 108,A16_0,0.0,网站回弹值为 0，保留原值，质检列留空，未自行补值
+YEZ98,Yonex,Ezone 98 (305g),A21_3,0.0,网站回弹值为 0，保留原值，质检列留空，未自行补值
+YEZ98,Yonex,Ezone 98 (305g),A19_2,0.0,网站回弹值为 0，保留原值，质检列留空，未自行补值
+RDS002,Yonex,RDS 002,A21_3,0.0,网站回弹值为 0，保留原值，质检列留空，未自行补值
+VC98GB,Yonex,VCORE 98 (305) Galaxy Black,A21_3,0.0,网站回弹值为 0，保留原值，质检列留空，未自行补值
