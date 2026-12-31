@@ -7,6 +7,12 @@
 
 ---
 
+**English summary.** ReHit is a tennis training prototype built for Hackbridge × neXus 2027 (World Model AI track). It takes the state of a shot just after contact, simulates the flight, and shows how a small change in launch angle or speed would move the landing point. On 37 real balls, seeing only the first 0.2 s and predicting the next 0.2 s gave a median image error of 5.5 pixels (about 6 cm, excluding depth), against 92 pixels for straight extrapolation in the image. The physics core, a browser demo and a synthetic motion viewer work today. Turning raw video into a trajectory automatically is not built yet.
+
+[Physics](physics/) · [Web demo](frontend/) · [Motion & contact](motion-contact/) · [Contributions](#contributions)
+
+---
+
 ## 我们要解决的问题
 
 业余网球选手最常见的困惑是：正手下网，朋友说「再往上拉一点」；照做之后，下一球又飞出了底线。两球都失误了，可还是不知道到底该改多少。现有的复盘工具大多只统计球速、落点和失误次数，告诉你「错了」，却很少回答「改一点之后会怎样」。
@@ -85,6 +91,16 @@ python physics/drop_test.py 录像1.mp4 录像2.mp4 录像3.mp4
 ## 团队
 
 Hackbridge × neXus 2027 参赛队伍，5 名来自港科大、港大、浙大的本科生，覆盖计算机工程、计算机科学、物理、金融与量化金融背景。
+
+### Contributions
+
+By module, from the commit history on `main`:
+
+| Module | Contributor |
+|---|---|
+| Project idea, MVP scope and first README | [Yinan Gordon Liu](https://github.com/Gordonlyn) |
+| Physics core, real-ball checks, drop-test calibration, demo recording (`physics/`, `docs/`) | [HongJin He](https://github.com/hongjin-he) |
+| Motion and contact viewer (`motion-contact/`) | [Olivia-pi](https://github.com/Olivia-pi) |
 
 ## 隐私
 
