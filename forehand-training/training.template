@@ -1,0 +1,18 @@
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>ReHit · 正手斜线</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1070px;background:#102529;color:#edfaf6;font:16px/1.6 system-ui;padding:3vw}header{color:#cefa78;letter-spacing:2px}main{display:grid;grid-template-columns:1fr 1.15fr;gap:18px}section,details{background:#19373b;border-radius:20px;padding:20px}button,select,input{max-width:100%;accent-color:#cafa75}button,select{background:#305258;color:white;border:none;padding:10px;border-radius:9px;margin:4px;cursor:pointer;font:inherit}button.primary,h2{color:#cafa75}button.primary{background:#cafa75;color:#132e2b}small,p{color:#c5dad7}svg{display:block;max-height:440px;margin:auto;width:100%}label{display:block;margin:10px 0}input[type=range]{width:100%}details{margin-top:16px}summary{cursor:pointer}a{color:#cefa78}@media(max-width:710px){main{grid-template-columns:1fr}svg{height:295px}h1{font-size:24px}}
+</style>
+<header>REHIT　 /　 COURT LAB　 01</header><h1>正手斜线练习</h1>
+<main><section><select id="side"><option value="1">从右侧打向左区</option><option value="-1">从左侧打向右区</option></select>
+<svg viewBox="-6 -1 12 26"><rect x="-5.485" width="10.97" height="23.77" fill="#276182" stroke="#eee" stroke-width=".06"/><rect id="target" x="-4" y="3.77" width="1.5" height="5" fill="#cafa75"/><path d="M-4.115 0V23.77M4.115 0V23.77M-4.115 5.485H4.115M-4.115 18.285H4.115M0 5.485V18.285" stroke="white" stroke-width=".06"/><path d="M-5.6 11.885H5.6" stroke="white" stroke-width=".17"/><path id="line" stroke="#ffbc68" stroke-width=".12" fill="none"/><circle id="dot" r=".27" fill="#ffbc68"/></svg>
+<small>亮绿为目标区，橙色为模拟轨迹或导入落点。纵深 15–20 米，侧向 2.5–4 米。</small></section>
+<section><b id="source"></b><h2 id="verdict" aria-live="polite"></h2><div id="coords"></div><p id="tip"></p><button id="speak">朗读提示</button>
+<label>向斜线方向的出球角 <b id="ao"></b><input id="angle" type="range" min="0" max="26" step=".5" value="13"></label>
+<label>出球仰角 <b id="eo"></b><input id="elev" type="range" min="-89" max="89" step="any" value="8.5"></label>
+<button id="retry" class="primary">只增加 2° 方向角</button><button id="reset">还原模拟</button>
+<p id="diff"></p><label>导入 v3.3 出球 JSON<input type=file id="launch" accept=".json"></label><small id="params"></small><small>无风，触球高度 1 米，方向和横向站位按练习设置。滑块控制出球方向，不能直接换算成手腕或拍面角度。</small>
+<hr><label>导入单球记录 · rehit-training/0.1<input type=file id="file" accept=".json"></label><small>仅统计 observed 实际记录。目标区须与所选方向一致。</small>
+<div><button id="before">记入基线</button><button id="after">记入复练</button></div><p id="stats"></p></section></main>
+<details open><summary>动作和声音复核 · 选择同一视频的本地文件</summary>
+<label>人体时序报告 <input type=file id="pose"></label><label>声音候选 JSON <input type=file id="sound"></label><button id="check">检查触球窗口</button><p id="diagnostic">需手动确认触球。声音峰可能来自邻场，不能自动确定触球。</p></details>
+<script>/*CODE*/</script></html>

@@ -1,0 +1,319 @@
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>ReHit · 正手斜线</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1070px;background:#102529;color:#edfaf6;font:16px/1.6 system-ui;padding:3vw}header{color:#cefa78;letter-spacing:2px}main{display:grid;grid-template-columns:1fr 1.15fr;gap:18px}section,details{background:#19373b;border-radius:20px;padding:20px}button,select,input{max-width:100%;accent-color:#cafa75}button,select{background:#305258;color:white;border:none;padding:10px;border-radius:9px;margin:4px;cursor:pointer;font:inherit}button.primary,h2{color:#cafa75}button.primary{background:#cafa75;color:#132e2b}small,p{color:#c5dad7}svg{display:block;max-height:440px;margin:auto;width:100%}label{display:block;margin:10px 0}input[type=range]{width:100%}details{margin-top:16px}summary{cursor:pointer}a{color:#cefa78}@media(max-width:710px){main{grid-template-columns:1fr}svg{height:295px}h1{font-size:24px}}
+</style>
+<header>REHIT　 /　 COURT LAB　 01</header><h1>正手斜线练习</h1>
+<main><section><select id="side"><option value="1">从右侧打向左区</option><option value="-1">从左侧打向右区</option></select>
+<svg viewBox="-6 -1 12 26"><rect x="-5.485" width="10.97" height="23.77" fill="#276182" stroke="#eee" stroke-width=".06"/><rect id="target" x="-4" y="3.77" width="1.5" height="5" fill="#cafa75"/><path d="M-4.115 0V23.77M4.115 0V23.77M-4.115 5.485H4.115M-4.115 18.285H4.115M0 5.485V18.285" stroke="white" stroke-width=".06"/><path d="M-5.6 11.885H5.6" stroke="white" stroke-width=".17"/><path id="line" stroke="#ffbc68" stroke-width=".12" fill="none"/><circle id="dot" r=".27" fill="#ffbc68"/></svg>
+<small>亮绿为目标区，橙色为模拟轨迹或导入落点。纵深 15–20 米，侧向 2.5–4 米。</small></section>
+<section><b id="source"></b><h2 id="verdict" aria-live="polite"></h2><div id="coords"></div><p id="tip"></p><button id="speak">朗读提示</button>
+<label>向斜线方向的出球角 <b id="ao"></b><input id="angle" type="range" min="0" max="26" step=".5" value="13"></label>
+<label>出球仰角 <b id="eo"></b><input id="elev" type="range" min="-89" max="89" step="any" value="8.5"></label>
+<button id="retry" class="primary">只增加 2° 方向角</button><button id="reset">还原模拟</button>
+<p id="diff"></p><label>导入 v3.3 出球 JSON<input type=file id="launch" accept=".json"></label><small id="params"></small><small>无风，触球高度 1 米，方向和横向站位按练习设置。滑块控制出球方向，不能直接换算成手腕或拍面角度。</small>
+<hr><label>导入单球记录 · rehit-training/0.1<input type=file id="file" accept=".json"></label><small>仅统计 observed 实际记录。目标区须与所选方向一致。</small>
+<div><button id="before">记入基线</button><button id="after">记入复练</button></div><p id="stats"></p></section></main>
+<details open><summary>动作和声音复核 · 选择同一视频的本地文件</summary>
+<label>人体时序报告 <input type=file id="pose"></label><label>声音候选 JSON <input type=file id="sound"></label><button id="check">检查触球窗口</button><p id="diagnostic">需手动确认触球。声音峰可能来自邻场，不能自动确定触球。</p></details>
+<script>(() => {
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __commonJS = (cb, mod) => function __require() {
+    return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+  };
+
+  // court-training.cjs
+  var require_court_training = __commonJS({
+    "court-training.cjs"(exports, module) {
+      function classify2(p, sign) {
+        if (p?.net_clear === false) return "\u672A\u8FC7\u7F51";
+        if (p?.net_clear !== true) return "\u672A\u77E5";
+        if (p.in_bounds === false && !p.bounce_xy_m) return "\u51FA\u754C";
+        const b = p.bounce_xy_m;
+        if (!Array.isArray(b) || b.length !== 2 || !b.every(Number.isFinite)) return "\u672A\u77E5";
+        const [x, y] = b;
+        if (x <= 11.885) return "\u672A\u77E5";
+        const inside = x <= 23.77 && Math.abs(y) <= 4.115;
+        if (p.in_bounds != null && p.in_bounds !== inside) return "\u672A\u77E5";
+        if (!inside) return "\u51FA\u754C";
+        if (x >= 15 && x <= 20 && y * sign >= 2.5 && y * sign <= 4) return "\u547D\u4E2D\u76EE\u6807";
+        return y * sign < 2.5 ? "\u754C\u5185 \xB7 \u504F\u4E2D\u8DEF\u6216\u53CD\u4FA7" : "\u754C\u5185 \xB7 \u504F\u79BB\u76EE\u6807";
+      }
+      function summary2(group) {
+        const valid = group.filter((v) => v !== "\u672A\u77E5");
+        return valid.length ? valid.filter((v) => v === "\u547D\u4E2D\u76EE\u6807").length + "/" + valid.length + " \u547D\u4E2D\uFF0C\u672A\u77E5 " + (group.length - valid.length) : "\u5C1A\u65E0\u6709\u6548\u7403 \xB7 \u672A\u77E5 " + group.length;
+      }
+      module.exports = { classify: classify2, summary: summary2 };
+    }
+  });
+
+  // posture.cjs
+  var require_posture = __commonJS({
+    "posture.cjs"(exports, module) {
+      module.exports = function posture(d, ms) {
+        const f2 = (d.frames || []).filter((r) => Math.abs(r.ms - ms) <= 25).sort((a, b) => Math.abs(a.ms - ms) - Math.abs(b.ms - ms))[0];
+        if (!f2?.joints) return "";
+        const j = (i) => {
+          const p = f2.joints[i];
+          return Array.isArray(p) && p.length >= 3 && p.slice(0, 3).every(Number.isFinite) && p[2] >= 0.55 && p[2] <= 1 && !f2.interpolated?.includes(i) ? p : null;
+        };
+        function axis(i, k) {
+          const a = j(i), b = j(k);
+          if (!a || !b || Math.hypot(a[0] - b[0], a[1] - b[1]) < 3) return null;
+          return Math.atan2(a[1] - b[1], a[0] - b[0]) * 180 / Math.PI;
+        }
+        function angle(a, b, limit) {
+          if (a === null || b === null) return "\u2014";
+          const diff = Math.abs(a - b) % (2 * limit);
+          return Math.round(Math.min(diff, 2 * limit - diff)) + "\xB0";
+        }
+        const knee = (i) => angle(axis(i - 2, i), axis(i + 2, i), 180);
+        return " \xB7 \u753B\u9762\u6295\u5F71\uFF08\u975E\u4E09\u7EF4\u53D1\u529B\uFF09 \u5DE6\u819D " + knee(25) + " / \u53F3\u819D " + knee(26) + " / \u80A9\u9ACB\u7EBF\u5939\u89D2 " + angle(axis(11, 12), axis(23, 24), 90);
+      };
+    }
+  });
+
+  // <stdin>
+  var PY = { "constants": { "mass": 0.0577, "radius": 0.033, "cd": 0.51, "inertia_k": 0.55, "r_dry": 287.05, "dt": 0.004166666666666667, "g": 9.81, "net_x": 11.885 } };
+  var { radius: R, mass: MASS, cd: CD, net_x: NETX, dt: DT, inertia_k: SHELL, r_dry: RDRY } = PY.constants;
+  var LEN = 23.77;
+  var HW = 6.399;
+  var ROLL = 0.05;
+  var netTop = (y) => 0.914 + 0.156 * Math.pow(Math.min(Math.abs(y) / HW, 1), 1.15);
+  var len = (v) => Math.hypot(v[0], v[1], v[2]);
+  var cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  var plus = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
+  function forces(v, w, e) {
+    const u = [v[0] - (e.wind || 0), v[1], v[2]], s = len(u), k = e.rho * Math.PI * R * R / (2 * MASS), g = [0, 0, -e.gravity];
+    const drag = e.drag ? u.map((n) => -k * CD * s * n) : [0, 0, 0];
+    let lift = [0, 0, 0];
+    if (e.lift && s > 1e-6) {
+      const c = cross(w, u), n = len(c);
+      if (n > 1e-6) {
+        const S = R * n / (s * s), cl = S / (2 * S + 1);
+        lift = c.map((q) => k * cl * s * s / n * q);
+      }
+    }
+    return { gravity: g, drag, lift };
+  }
+  var acc = (v, w, e) => {
+    const f2 = forces(v, w, e);
+    return plus(plus(f2.gravity, f2.drag), f2.lift);
+  };
+  function air(s, e, dt) {
+    const a1 = acc(s.v, s.w, e), v2 = plus(s.v, a1, dt / 2), a2 = acc(v2, s.w, e), v3 = plus(s.v, a2, dt / 2), a3 = acc(v3, s.w, e), v4 = plus(s.v, a3, dt), a4 = acc(v4, s.w, e);
+    return { p: s.p.map((n, i) => n + dt / 6 * (s.v[i] + 2 * v2[i] + 2 * v3[i] + v4[i])), v: s.v.map((n, i) => n + dt / 6 * (a1[i] + 2 * a2[i] + 2 * a3[i] + a4[i])), w: s.w };
+  }
+  function rub(s, limit) {
+    const u = [s.v[0] - s.w[1] * R, s.v[1] + s.w[0] * R], n = Math.hypot(...u);
+    if (n < 1e-9) return s;
+    const j = Math.min(limit, n / (1 + 1 / SHELL)), d = [-j * u[0] / n, -j * u[1] / n, 0];
+    return { p: s.p, v: plus(s.v, d), w: plus(s.w, cross([0, 0, -R], d), 1 / (SHELL * R * R)) };
+  }
+  function bounce(s, e) {
+    const vz = -s.v[2], r = rub(s, e.grip * (1 + e.bounce) * vz), up = e.bounce * vz;
+    return { p: [s.p[0], s.p[1], R], v: [r.v[0], r.v[1], up < 0.25 && e.gravity ? 0 : up], w: r.w };
+  }
+  var lying = (s, e) => s.p[2] <= R + 1e-9 && s.v[2] === 0 && e.gravity > 0 && e.ground;
+  var support = (s, e) => lying(s, e) ? Math.max(0, e.gravity - forces(s.v, s.w, e).lift[2]) : 0;
+  function f(s, e, dt = DT, ev = null, t = 0, depth = 0) {
+    if (lying(s, e)) {
+      const N = support(s, e);
+      let r = rub(s, e.grip * N * dt);
+      const a = forces(r.v, r.w, e), v = plus(r.v, [a.drag[0] + a.lift[0], a.drag[1] + a.lift[1], 0], dt), h2 = Math.hypot(v[0], v[1]), q = e.rubs ? ROLL * N * dt : 0;
+      if (h2 <= q) return { p: s.p, v: [0, 0, 0], w: e.rubs ? [0, 0, 0] : r.w };
+      const k = (h2 - q) / h2, nv = [v[0] * k, v[1] * k, 0];
+      return { p: plus(s.p, nv, dt), v: nv, w: [r.w[0] * k, r.w[1] * k, r.w[2] * (e.rubs ? 0.995 : 1)] };
+    }
+    const n = air(s, e, dt);
+    if (depth > 6) return n;
+    let lo = 0, hi = 1, hit = null;
+    const under = (q) => e.ground && q.p[2] < R && q.v[2] < 0, side = Math.sign(s.p[0] - NETX) || 1, over = (q) => e.net && (q.p[0] - NETX) * side < 0;
+    const first = (test) => {
+      let a = 0, b = 1;
+      for (let i = 0; i < 24; i++) {
+        const m = (a + b) / 2;
+        test(air(s, e, dt * m)) ? b = m : a = m;
+      }
+      return b;
+    };
+    const tg = under(n) ? first(under) : 2, tn = over(n) ? first(over) : 2;
+    if (tg > 1 && tn > 1) return n;
+    if (tn <= tg) {
+      const c2 = air(s, e, dt * tn), gap = c2.p[2] - R - netTop(c2.p[1]);
+      if (gap < 0 && Math.abs(c2.p[1]) < HW) {
+        const b = { p: [NETX + side * 4e-3, c2.p[1], c2.p[2]], v: [-c2.v[0] * 0.08, c2.v[1] * 0.3, c2.v[2] * 0.3], w: c2.w.map((q) => q * 0.2) };
+        ev && ev.push({ k: "net", t: t + dt * tn, p: c2.p, gap, J: MASS * len(plus(b.v, c2.v, -1)) });
+        return f(b, e, dt * (1 - tn), ev, t + dt * tn, depth + 1);
+      }
+      ev && ev.push({ k: "over", t: t + dt * tn, p: c2.p, gap });
+      if (tg > 1) return n;
+    }
+    const h = air(s, e, dt * tg), c = bounce(h, e);
+    ev && ev.push({ k: "bounce", t: t + dt * tg, p: c.p, a: h.v, b: c.v, J: MASS * len(plus(c.v, h.v, -1)) });
+    return f(c, e, dt * (1 - tg), ev, t + dt * tg, depth + 1);
+  }
+  var density = (hPa, C) => hPa * 100 / (RDRY * (C + 273.15));
+  function start(a) {
+    const e = a.elev * Math.PI / 180, z = a.azim * Math.PI / 180, w = a.spin * Math.PI / 30;
+    return { p: [a.x, a.y, a.z], v: [a.speed * Math.cos(e) * Math.cos(z), a.speed * Math.cos(e) * Math.sin(z), a.speed * Math.sin(e)], w: [-Math.sin(z) * w, Math.cos(z) * w, 0] };
+  }
+  function run(a, e, max = 8) {
+    let s = start(a);
+    const S = [s], ev = [];
+    let end = "time";
+    for (let i = 0; i < max / DT; i++) {
+      s = f(s, e, DT, ev, i * DT);
+      S.push(s);
+      if (lying(s, e) && len(s.v) + len(s.w) === 0) {
+        end = "rest";
+        break;
+      }
+      if (s.p[2] < -R * 2) {
+        end = "fell";
+        break;
+      }
+      if (s.p[0] < -6.4 || s.p[0] > LEN + 6.4 || Math.abs(s.p[1]) > 9.14 || s.p[2] > 30) {
+        end = "out";
+        break;
+      }
+    }
+    return { S, ev, end };
+  }
+  var { classify, summary } = require_court_training();
+  var $ = (id) => document.getElementById(id);
+  var speed = 25.76;
+  var spin = 619;
+  var external = false;
+  var current;
+  var groups = [[], []];
+  var seen = /* @__PURE__ */ new Set();
+  var session;
+  function stats() {
+    $("stats").textContent = "\u57FA\u7EBF " + summary(groups[0]) + " \uFF5C \u590D\u7EC3 " + summary(groups[1]);
+    $("before").disabled = $("after").disabled = !current || seen.has(current.id);
+  }
+  function show(p, label, points = []) {
+    const v = classify(p, +$("side").value), b = p?.bounce_xy_m;
+    $("source").textContent = label;
+    $("verdict").textContent = v;
+    $("coords").textContent = b && v !== "\u672A\u77E5" && v !== "\u672A\u8FC7\u7F51" ? "\u7EB5\u6DF1 " + b[0].toFixed(2) + " m \xB7 \u6A2A\u5411 " + b[1].toFixed(2) + " m" : "\u65E0\u6709\u6548\u8FC7\u7F51\u843D\u70B9";
+    $("tip").textContent = { "\u547D\u4E2D\u76EE\u6807": "\u4FDD\u6301\u540C\u4E00\u76EE\u6807\uFF0C\u518D\u8BD5\u4E00\u7403\u3002", "\u672A\u8FC7\u7F51": "\u4E0B\u4E00\u7403\u5148\u7784\u51C6\u66F4\u9AD8\u7684\u8FC7\u7F51\u7A97\u53E3\u3002", "\u51FA\u754C": "\u4E0B\u4E00\u7403\u7784\u51C6\u7EFF\u533A\u4E2D\u5FC3\uFF0C\u7ED9\u8FB9\u7EBF\u7559\u51FA\u4F59\u91CF\u3002", "\u672A\u77E5": "\u8BF7\u590D\u6838\u89E6\u7403\u548C\u843D\u5730\u753B\u9762\u3002", "\u754C\u5185 \xB7 \u504F\u4E2D\u8DEF\u6216\u53CD\u4FA7": "\u4E0B\u4E00\u7403\u628A\u7784\u51C6\u70B9\u79FB\u5411\u7EFF\u8272\u76EE\u6807\u533A\u3002" }[v] || "\u4E0B\u4E00\u7403\u7784\u51C6\u7EFF\u8272\u533A\u57DF\u4E2D\u592E\u3002";
+    $("line").setAttribute("d", points.map(({ p: p2 }, i) => (i ? "L" : "M") + -p2[1] + " " + (23.77 - p2[0])).join(" "));
+    $("dot").style.display = "none";
+    if (b && v !== "\u672A\u77E5" && v !== "\u672A\u8FC7\u7F51") {
+      $("dot").style.display = "";
+      $("dot").setAttribute("cx", -b[1]);
+      $("dot").setAttribute("cy", 23.77 - b[0]);
+    }
+    stats();
+    return v;
+  }
+  function sim() {
+    current = null;
+    $("diff").textContent = "";
+    const s = +$("side").value, a = +$("angle").value, e = +$("elev").value;
+    $("ao").textContent = a + "\xB0";
+    $("eo").textContent = e + "\xB0";
+    $("target").setAttribute("x", s === 1 ? -4 : 2.5);
+    $("params").textContent = (external ? "v3.3 \u6A21\u62DF\u8F93\u5165" : "\u6A21\u62DF\u9884\u8BBE") + " \xB7 " + speed.toFixed(2) + " m/s \xB7 " + spin.toFixed(0) + " rpm\u3002";
+    const r = run({ x: 0, y: -2 * s, z: 1, speed, azim: a * s, elev: e, spin }, { gravity: 9.81, wind: 0, drag: true, lift: true, rho: density(1013, 20), net: true, ground: true, bounce: 0.75, grip: 0.55, rubs: true }, 3);
+    const f2 = r.ev.find((x) => ["bounce", "net"].includes(x.k));
+    return show(f2 ? { net_clear: f2.k === "bounce" && f2.p[0] > 11.885, bounce_xy_m: f2.p.slice(0, 2) } : null, "\u7269\u7406\u6A21\u62DF \xB7 \u4E0D\u8BA1\u5165\u5B9E\u6D4B", r.S.slice(0, Math.ceil((f2?.t || 0) / DT) + 1));
+  }
+  $("angle").oninput = $("elev").oninput = sim;
+  $("side").onchange = () => {
+    groups = [[], []];
+    seen.clear();
+    session = null;
+    sim();
+  };
+  $("reset").onclick = () => {
+    speed = 25.76;
+    spin = 619;
+    external = false;
+    $("angle").value = 13;
+    $("elev").value = 8.5;
+    sim();
+  };
+  $("retry").onclick = () => {
+    const a = +$("angle").value;
+    if (a > 24) {
+      $("diff").textContent = "\u5DF2\u63A5\u8FD1\u89D2\u5EA6\u4E0A\u9650";
+      return;
+    }
+    const old = sim();
+    $("angle").value = a + 2;
+    const now = sim();
+    $("diff").textContent = "\u6A21\u62DF " + a + "\xB0 " + old + " \u2192 " + (a + 2) + "\xB0 " + now;
+  };
+  $("speak").onclick = () => {
+    if (!window.speechSynthesis) {
+      $("diff").textContent = "\u8BBE\u5907\u4E0D\u652F\u6301\u6717\u8BFB";
+      return;
+    }
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance($("tip").textContent);
+    u.lang = "zh-CN";
+    speechSynthesis.speak(u);
+  };
+  async function read(id) {
+    const f2 = $(id).files[0];
+    if (!f2 || f2.size > 1e7) throw Error();
+    return JSON.parse(await f2.text());
+  }
+  $("file").onchange = async () => {
+    current = null;
+    stats();
+    $("diff").textContent = "";
+    try {
+      const d = await read("file"), sign = +$("side").value;
+      if (d.schema !== "rehit-training/0.1" || !d.session_id || !d.shot_id || JSON.stringify(d.goal.target_x_m) !== "[15,20]" || JSON.stringify(d.goal.target_y_m) !== (sign === 1 ? "[2.5,4]" : "[-4,-2.5]") || d.goal.route !== "crosscourt" || d.goal.stroke !== "forehand") throw Error();
+      const real = ["observed", "manual"].includes(d.source) && d.observed && (!d.observed.source || ["observed", "manual"].includes(d.observed.source));
+      if (!real && d.source !== "simulated") throw Error();
+      if (real && session && session !== d.session_id) throw Error();
+      const v = show(real ? d.observed : d.prediction, real ? "\u5BFC\u5165\u5B9E\u6D4B \xB7 " + d.shot_id : "\u5BFC\u5165\u6A21\u62DF \xB7 \u4E0D\u8BA1\u5165\u5B9E\u6D4B");
+      if (real) {
+        current = { id: d.shot_id, v };
+        session = d.session_id;
+        stats();
+      }
+    } catch {
+      show(null, "\u5BFC\u5165\u5931\u8D25 \xB7 \u6838\u5BF9\u573A\u6B21\u3001\u76EE\u6807\u533A\u4E0E\u8BB0\u5F55\u683C\u5F0F");
+    }
+    $("file").value = "";
+  };
+  ["before", "after"].forEach((id, i) => $(id).onclick = () => {
+    if (current && !seen.has(current.id)) {
+      groups[i].push(current.v);
+      seen.add(current.id);
+      stats();
+    }
+  });
+  $("check").onclick = async () => {
+    try {
+      const d = await read("pose"), a = await read("sound"), hit = d.events.contact;
+      if (hit.source !== "manual" || !Number.isFinite(hit.ms) || a.source !== "audio-candidate") throw Error();
+      const near = a.events.filter((x) => Number.isFinite(x.ms) && Math.abs(x.ms - hit.ms) <= 100);
+      const frame = d.series.filter((x) => Math.abs(x.ms - hit.ms) <= 25).sort((x, y) => Math.abs(x.ms - hit.ms) - Math.abs(y.ms - hit.ms))[0];
+      $("diagnostic").textContent = "\u4EBA\u5DE5\u6807\u8BB0 " + hit.ms + " ms \xB7 \u6295\u5F71\u8098\u89D2 " + (Number.isFinite(frame?.elbow) && !frame.repaired ? frame.elbow.toFixed(1) + "\xB0" : "\u5F85\u590D\u6838") + " \xB7 \xB1100 ms \u5185\u58F0\u97F3\u5019\u9009 " + (near.map((x) => x.ms + " ms").join("\u3001") || "\u65E0") + "\u3002\u8BF7\u6838\u5B9E\u540C\u6E90\u4E0E\u4F20\u64AD\u5EF6\u8FDF\u3002" + require_posture()(d, hit.ms);
+    } catch {
+      $("diagnostic").textContent = "\u8BF7\u52A0\u8F7D\u4EBA\u5DE5\u786E\u8BA4\u89E6\u7403\u7684\u65F6\u5E8F\u62A5\u544A\u548C\u58F0\u97F3\u5019\u9009\u6587\u4EF6\u3002";
+    }
+  };
+  sim();
+  $("launch").onchange = async () => {
+    try {
+      const d = await read("launch"), l = d.launch;
+      if (d.schema !== "rehit-launch/3.3" || d.source !== "simulated" || ![l.elev, l.speed, l.spin].every(Number.isFinite) || Math.abs(l.elev) > 89 || l.speed <= 0 || l.speed > 100 || Math.abs(l.spin) > 2e4) throw Error();
+      speed = l.speed;
+      spin = l.spin;
+      external = true;
+      $("elev").value = l.elev;
+      sim();
+    } catch {
+      $("diff").textContent = "\u51FA\u7403\u6587\u4EF6\u65E0\u6548\uFF0C\u4FDD\u7559\u539F\u53C2\u6570";
+    }
+    $("launch").value = "";
+  };
+})();
+</script></html>
